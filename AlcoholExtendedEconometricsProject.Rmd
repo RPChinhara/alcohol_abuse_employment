@@ -347,7 +347,10 @@ first_stage_2 <- glm(abuse ~ mothalc + fathalc + age + agesq + educ + educsq + m
     vghealth + goodhealth + fairhealth, family = binomial(link = "probit"),
     data = alcohol)
 
-alcohol$residuals_abuse <- resid(first_stage_2)
+# alcohol$residuals_abuse <- resid(first_stage_2)
+
+alcohol$residuals_abuse <- alcohol$abuse -
+  predict(first_stage_2, type = "response")
 ```
 
 ```{r}
@@ -383,7 +386,9 @@ boot_fun <- function(i) {
   fs <- glm(abuse ~ mothalc + fathalc + age + agesq + educ + educsq + married +
            famsize + white + unemrate + exhealth + 
     vghealth + goodhealth + fairhealth, family = binomial(link = "probit"), data = dat_boot)
-  dat_boot$residuals_abuse <- resid(fs)
+  # dat_boot$residuals_abuse <- resid(fs)
+  dat_boot$residuals_abuse <- dat_boot$abuse -
+  predict(fs, type = "response")
   
   ss <- glm(employ ~ abuse + residuals_abuse + age + agesq + educ + educsq +
             married + famsize + white + unemrate + exhealth + 
@@ -567,4 +572,8 @@ stopCluster(cl)
 cat("Bootstrap Mean APE:", mean(boot_ape_1), "\n")
 cat("Bootstrap SE:", sd(boot_ape_1), "\n")
 cat("Bootstrap 95% CI:", quantile(boot_ape_1, c(0.025, 0.975)), "\n")
+```
+
+```{r}
+
 ```
